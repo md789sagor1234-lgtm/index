@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earn BD - Secure Access</title>
+    <!-- Fonts: Inter & Poppins for Premium Look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        /* --- PREMIUM UI VARIABLES --- */
+        :root {
+            --primary: #2563eb; /* Royal Blue */
+            --primary-dark: #1e40af;
+            --secondary: #64748b;
+            --bg-color: #f8fafc; /* Very Light Blue-Grey */
+            --card-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-light: #64748b;
+            --border-color: #e2e8f0;
+            --shadow: 0 10px 40px -10px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        
+        body {
+            background: var(--bg-color);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-dark);
+            overflow: hidden;
+        }
+
+        /* --- LOADING SCREEN (PREMIUM) --- */
+        #loading-screen {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-color); z-index: 2000;
+        }
+
+        .logo-container {
+            display: flex; align-items: center; gap: 15px; margin-bottom: 30px;
+        }
+
+        .app-icon {
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            border-radius: 16px;
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 28px;
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .app-name {
+            font-family: 'Poppins', sans-serif;
+            font-size: 32px; font-weight: 700;
+            background: linear-gradient(90deg, #0f172a, #334155);
+            -webkit-background-clip: text; color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        /* Premium Loading Bar */
+        .loading-track {
+            width: 200px; height: 6px;
+            background: #e2e8f0; border-radius: 10px; overflow: hidden;
+            position: relative;
+        }
+        
+        .loading-bar {
+            position: absolute; top: 0; left: 0; bottom: 0;
+            width: 40%; background: var(--primary); border-radius: 10px;
+            animation: slideLoad 1.5s ease-in-out infinite;
+        }
+
+        @keyframes slideLoad {
+            0% { left: -40%; }
+            50% { left: 100%; }
+            100% { left: 100%; }
+        }
+
+        .loading-text { margin-top: 15px; font-size: 13px; color: var(--secondary); letter-spacing: 0.5px; }
+
+
+        /* --- CARD STYLES --- */
+        .container {
+            width: 90%; max-width: 420px;
+            background: var(--card-bg);
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            display: none;
+            border: 1px solid white;
+        }
+
+        h2 { font-family: 'Poppins', sans-serif; font-size: 22px; font-weight: 600; margin-bottom: 10px; color: var(--text-dark); }
+        p { color: var(--text-light); font-size: 14px; margin-bottom: 25px; line-height: 1.5; }
+
+        .icon-header {
+            font-size: 48px; margin-bottom: 20px;
+            background: linear-gradient(135deg, #2563eb, #6366f1);
+            -webkit-background-clip: text; color: transparent;
+            display: inline-block;
+        }
+
+        /* INPUTS */
+        .input-box { position: relative; margin-bottom: 15px; }
+        .input-box i {
+            position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+            color: #94a3b8; font-size: 18px;
+        }
+        .input-box input {
+            width: 100%; padding: 14px 15px 14px 48px;
+            background: #f1f5f9; border: 1px solid transparent;
+            border-radius: 12px; outline: none;
+            font-size: 14px; color: var(--text-dark);
+            transition: 0.3s ease;
+        }
+        .input-box input:focus {
+            background: #ffffff; border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        /* BUTTONS */
+        .btn {
+            width: 100%; padding: 14px;
+            background: var(--primary);
+            color: white; font-weight: 600; font-size: 15px;
+            border: none; border-radius: 12px; cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+        .btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn:active { transform: translateY(0); }
+
+        /* BADGES */
+        .user-badge {
+            background: #f8fafc; border: 1px solid #e2e8f0;
+            padding: 15px; border-radius: 12px; margin: 20px 0;
+        }
+        .user-badge h3 { color: var(--text-dark); font-size: 16px; margin-bottom: 2px; }
+        .user-badge p { color: var(--primary); font-size: 13px; font-weight: 500; }
+
+        .link { font-size: 13px; color: var(--text-light); margin-top: 20px; cursor: pointer; display: inline-block; }
+        .link:hover { color: var(--primary); text-decoration: underline; }
+
+        /* Full Screen Web View */
+        #web-view { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: none; display: none; z-index: 999; background: white; }
+        
+        /* Hidden Elements */
+        #fab-container { display: none !important; } /* Removed FAB */
+    </style>
+</head>
+<body>
+
+    <!-- 1. PREMIUM LOADING SCREEN -->
+    <div id="loading-screen">
+        <div class="logo-container">
+            <div class="app-icon"><i class="fas fa-wallet"></i></div>
+            <div class="app-name">EARN BD</div>
+        </div>
+        <div class="loading-track">
+            <div class="loading-bar"></div>
+        </div>
+        <p class="loading-text">Securing your connection...</p>
+    </div>
+
+    <!-- 2. SIGNUP SCREEN -->
+    <div id="signup-screen" class="container">
+        <h2>Get Started</h2>
+        <p>Create an account to access the platform.</p>
+        
+        <div class="input-box"><i class="fas fa-user"></i><input type="text" id="s-user" placeholder="Username"></div>
+        <div class="input-box"><i class="fas fa-envelope"></i><input type="email" id="s-email" placeholder="Email Address"></div>
+        <div class="input-box"><i class="fas fa-phone"></i><input type="number" id="s-phone" placeholder="Phone Number"></div>
+        <div class="input-box"><i class="fas fa-globe"></i><input type="text" id="s-country" readonly placeholder="Location..."></div>
+        <div class="input-box"><i class="fas fa-lock"></i><input type="password" id="s-pass" placeholder="Password"></div>
+        
+        <input type="hidden" id="s-ip"><input type="hidden" id="s-device">
+        <button class="btn" onclick="signup()">Create Account</button>
+    </div>
+
+    <!-- 3. VERIFY EMAIL -->
+    <div id="verify-screen" class="container">
+        <i class="fas fa-paper-plane icon-header"></i>
+        <h2>Verify Email</h2>
+        
+        <div class="user-badge">
+            <h3 id="v-user">User</h3>
+            <p id="v-email">email@example.com</p>
+        </div>
+
+        <p>We've sent a verification link to your inbox.<br>Please confirm to proceed.</p>
+        
+        <button class="btn" onclick="checkVerification()">I Have Verified</button>
+        <button class="btn" onclick="changeInfo()" style="background: #e2e8f0; color: #334155; margin-top: 10px;">Change Info</button>
+        
+        <p class="link" onclick="resendEmail()">Resend Verification Link</p>
+    </div>
+
+    <!-- 4. WAITING SCREEN -->
+    <div id="waiting-screen" class="container">
+        <i class="fas fa-user-clock icon-header" style="background: linear-gradient(135deg, #f59e0b, #d97706); -webkit-background-clip: text; color: transparent;"></i>
+        <h2>Pending Approval</h2>
+        
+        <div class="user-badge">
+            <h3 id="w-user">--</h3>
+            <p id="w-email">--</p>
+        </div>
+
+        <p>Your account is waiting for admin approval.<br>This usually takes a few minutes.</p>
+        
+        <a href="https://t.me/Mrsagor1m" target="_blank" style="text-decoration:none;">
+            <button class="btn" style="background: #0f172a;">Contact Support</button>
+        </a>
+    </div>
+
+    <!-- 5. BLOCKED SCREEN -->
+    <div id="blocked-screen" class="container">
+        <i class="fas fa-ban icon-header" style="background: linear-gradient(135deg, #ef4444, #b91c1c); -webkit-background-clip: text; color: transparent;"></i>
+        <h2 style="color: #ef4444;">Access Suspended</h2>
+        
+        <div class="user-badge" style="border-color: #fecaca; background: #fef2f2;">
+            <h3 id="b-user" style="color: #b91c1c;">--</h3>
+            <p id="b-email" style="color: #ef4444;">--</p>
+        </div>
+
+        <p>Your account has been blocked due to policy violations.</p>
+        
+        <a href="https://t.me/Mrsagor1m" target="_blank" style="text-decoration:none;">
+            <button class="btn" style="background: #ef4444;">Appeal Suspension</button>
+        </a>
+    </div>
+
+    <!-- 6. MAINTENANCE SCREEN -->
+    <div id="maintenance-screen" class="container">
+        <i class="fas fa-tools icon-header" style="background: linear-gradient(135deg, #64748b, #334155); -webkit-background-clip: text; color: transparent;"></i>
+        <h2 id="m-title">Maintenance</h2>
+        <div style="background: #f1f5f9; padding: 15px; border-radius: 12px; margin: 20px 0;">
+            <p id="m-msg" style="color: #334151; font-weight: 500; margin-bottom: 5px;">Server maintenance in progress.</p>
+            <p style="font-size: 12px; color: #64748b;">Estimated Time: <span id="m-time">--</span></p>
+        </div>
+        
+        <a href="https://t.me/Mrsagor1m" target="_blank" style="text-decoration:none;">
+            <button class="btn" style="background: #334155;">Contact Admin</button>
+        </a>
+    </div>
+
+    <!-- Web View (Clean - No 3 Dots) -->
+    <iframe id="web-view" src=""></iframe>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, sendEmailVerification, deleteUser, signOut } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+        import { getDatabase, ref, set, get, onValue, query, orderByChild, equalTo, update, remove } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA6NLppdGJweDL1dNODEIvl7xJLQngmE8c",
+            authDomain: "projectauth-8655c.firebaseapp.com",
+            databaseURL: "https://projectauth-8655c-default-rtdb.firebaseio.com",
+            projectId: "projectauth-8655c",
+            storageBucket: "projectauth-8655c.firebasestorage.app",
+            messagingSenderId: "694324533378",
+            appId: "1:694324533378:web:8432ae150b1351ca753c9b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        const TARGET_URL = "https://earnbd-eight.vercel.app";
+
+        // Device Info
+        let deviceId = localStorage.getItem('device_id');
+        if(!deviceId) { deviceId = 'dev_' + Date.now(); localStorage.setItem('device_id', deviceId); }
+
+        if(document.getElementById('s-country')) document.getElementById('s-country').value = "Unknown";
+        if(document.getElementById('s-ip')) document.getElementById('s-ip').value = "0.0.0.0";
+
+        function fetchIP() {
+            fetch('https://api.ipify.org?format=json')
+            .then(res => res.json())
+            .then(data => { if(document.getElementById('s-ip')) document.getElementById('s-ip').value = data.ip; })
+            .catch(() => {});
+        }
+        fetchIP();
+
+        // Availability Check
+        async function checkAvailability(field, value) {
+            const q = query(ref(db, 'users'), orderByChild(field), equalTo(value));
+            const snapshot = await get(q);
+            return snapshot.exists();
+        }
+
+        // Auth Logic
+        let isMaint = false;
+        onValue(ref(db, 'settings/maintenance'), (snap) => {
+            const data = snap.val();
+            if(data && data.isEnabled) {
+                isMaint = true;
+                document.getElementById('m-title').innerText = data.title;
+                document.getElementById('m-msg').innerText = data.msg;
+                document.getElementById('m-time').innerText = data.time;
+                show('maintenance-screen');
+                Swal.close();
+            } else {
+                isMaint = false;
+                const u = auth.currentUser;
+                if(u) handleUserRoute(u); else checkDev();
+            }
+        });
+
+        onAuthStateChanged(auth, u => {
+            if(isMaint) return;
+            if(u) handleUserRoute(u); else checkDev();
+        });
+
+        function handleUserRoute(user) {
+            if (!user.emailVerified) {
+                get(ref(db, 'users/' + user.uid)).then(snap => {
+                    const d = snap.val();
+                    if(d) {
+                        document.getElementById('v-user').innerText = d.username;
+                        document.getElementById('v-email').innerText = d.email;
+                        localStorage.setItem('temp_user', d.username);
+                        localStorage.setItem('temp_email', d.email);
+                        localStorage.setItem('temp_phone', d.phone);
+                        localStorage.setItem('temp_pass', d.password);
+                    }
+                });
+                show('verify-screen');
+                return;
+            }
+            checkStatus(user.uid);
+        }
+
+        function checkDev() {
+            if(isMaint) return show('maintenance-screen');
+            const q = query(ref(db, 'users'), orderByChild('deviceId'), equalTo(deviceId));
+            get(q).then(s => {
+                let blockedUser = null;
+                if(s.exists()) s.forEach(c => { if(c.val().status === 'block') blockedUser = c.val(); });
+                
+                if(blockedUser) {
+                    document.getElementById('b-user').innerText = blockedUser.username;
+                    document.getElementById('b-email').innerText = blockedUser.email;
+                    show('blocked-screen');
+                }
+                else show('signup-screen');
+            });
+        }
+
+        function checkStatus(uid) {
+            onValue(ref(db, 'users/'+uid), s => {
+                if(isMaint) { show('maintenance-screen'); return; }
+                const d = s.val();
+                
+                if(!d) { signOut(auth).then(()=> location.reload()); return; }
+
+                if(d.status === 'block') {
+                    document.getElementById('b-user').innerText = d.username;
+                    document.getElementById('b-email').innerText = d.email;
+                    show('blocked-screen');
+                } 
+                else if(d.status === 'pending_email') {
+                    if(auth.currentUser.emailVerified) update(ref(db, 'users/'+uid), { status: 'off' });
+                    else show('verify-screen');
+                }
+                else if(d.status === 'on') {
+                    const f = document.getElementById('web-view');
+                    if(f.src !== TARGET_URL) f.src = TARGET_URL;
+                    show('web-view');
+                } 
+                else {
+                    document.getElementById('w-user').innerText = d.username;
+                    document.getElementById('w-email').innerText = d.email;
+                    show('waiting-screen');
+                }
+            });
+        }
+
+        window.signup = async () => {
+            const u = document.getElementById('s-user').value.trim();
+            const e = document.getElementById('s-email').value.trim();
+            const p = document.getElementById('s-pass').value;
+            const ph = document.getElementById('s-phone').value.trim();
+            const c = document.getElementById('s-country').value;
+            const ip = document.getElementById('s-ip').value;
+
+            if(!u||!e||!p||!ph) return Swal.fire({title:'Required', text:'Fill all fields.', icon:'warning'});
+            Swal.fire({title:'Creating...', didOpen: () => Swal.showLoading()});
+
+            if(await checkAvailability('username', u)) return Swal.fire('Username Taken', 'Try another one.', 'error');
+            
+            createUserWithEmailAndPassword(auth,e,p)
+            .then(x => { setupUser(x.user, u, e, p, ph, c, ip); })
+            .catch(error => {
+                if (error.code === 'auth/email-already-in-use') {
+                    signInWithEmailAndPassword(auth, e, p).then((x) => {
+                        get(ref(db, 'users/'+x.user.uid)).then(snap => {
+                            if(!snap.exists()) setupUser(x.user, u, e, p, ph, c, ip);
+                            else Swal.fire('Account Exists', 'Please verify your email.', 'info');
+                        });
+                    }).catch(() => Swal.fire('Error', 'Account exists but password wrong.', 'error'));
+                } else Swal.fire('Error', error.message, 'error');
+            });
+        }
+
+        function setupUser(user, u, e, p, ph, c, ip) {
+            sendEmailVerification(user).then(() => {
+                set(ref(db,'users/'+user.uid), {
+                    username: u, email: e, phone: ph, country: c, password: p,
+                    deviceId: deviceId, ipAddress: ip, status: 'pending_email', joinedAt: Date.now()
+                }).then(() => {
+                    document.getElementById('v-user').innerText = u;
+                    document.getElementById('v-email').innerText = e;
+                    Swal.close();
+                    show('verify-screen');
+                });
+            });
+        }
+
+        window.changeInfo = async () => {
+            const user = auth.currentUser;
+            if(!user) return;
+            Swal.fire({
+                title: 'Change Info?', text: "This will reset your account setup.", icon: 'warning',
+                showCancelButton: true, confirmButtonColor: '#d33', confirmButtonText: 'Yes, Change'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({title:'Resetting...', didOpen:()=>Swal.showLoading()});
+                    const oldUser = localStorage.getItem('temp_user') || "";
+                    const oldEmail = localStorage.getItem('temp_email') || "";
+                    const oldPhone = localStorage.getItem('temp_phone') || "";
+                    const oldPass = localStorage.getItem('temp_pass') || "";
+
+                    remove(ref(db, 'users/' + user.uid)).then(() => {
+                        deleteUser(user).then(() => {
+                            Swal.close(); show('signup-screen');
+                            document.getElementById('s-user').value = oldUser;
+                            document.getElementById('s-email').value = oldEmail;
+                            document.getElementById('s-phone').value = oldPhone;
+                            document.getElementById('s-pass').value = oldPass;
+                        }).catch(() => signOut(auth).then(() => location.reload()));
+                    });
+                }
+            });
+        }
+
+        window.checkVerification = () => {
+            auth.currentUser.reload().then(() => {
+                if(auth.currentUser.emailVerified) {
+                    Swal.fire({title: 'Verified!', icon: 'success', timer: 1000, showConfirmButton: false});
+                    update(ref(db, 'users/'+auth.currentUser.uid), { status: 'off' }).then(() => checkStatus(auth.currentUser.uid));
+                } else {
+                    Swal.fire('Not Verified', 'Check your email inbox.', 'warning');
+                }
+            });
+        }
+
+        window.resendEmail = () => sendEmailVerification(auth.currentUser).then(()=>Swal.fire('Sent','Check inbox','success'));
+        
+        function show(id) {
+            document.querySelectorAll('.container, #loading-screen, #web-view').forEach(e => e.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+        }
+        window.show = show;
+    </script>
+</body>
+</html>
